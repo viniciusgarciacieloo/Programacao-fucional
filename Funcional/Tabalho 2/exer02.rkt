@@ -6,14 +6,6 @@
 ;; Percentual é um número entre 0 e 1 (por exemplo, 0.1 representa 10%).
 ;; Natural é um número inteiro maior ou igual a 0.
 
-;; Dinheiro -> Dinheiro
-
-;; Arredonda valor para duas casas decimais (centavos).
-
-;;pergunta ao professor se pode usar essa função para ela poder fazer o arredondamento
-(define (arredonda_centavos valor)
-    (/ (round (* valor 100)) 100))
-
 ;; a.
 
 ;; Dinheiro Percentual Natural -> Dinheiro
@@ -21,12 +13,13 @@
 ;; Calcula o total acumulado ao final de t meses, depositando r reais todo mês
 ;; em uma aplicação que rende p ao mês. O depósito do mês rende já no próprio
 ;; mês: o saldo do mês anterior mais o depósito é multiplicado por (1 + p).
-;; O saldo de cada mês é arredondado para centavos.
+;; O saldo de cada mês é arredondado para centavos com a função pronta round:
+;; multiplica por 100, arredonda e divide por 100.
 
 (define (total_acumulado r p t)
-    (cond
-        [(= t 0) 0]
-        [else (arredonda_centavos (* (+ (total_acumulado r p (sub1 t)) r) (+ p 1)))]))
+  (cond
+    [(= t 0) 0]
+    [else (/ (round (* (* (+ (total_acumulado r p (sub1 t)) r) (+ p 1)) 100)) 100)]))
 
 ;; b.
 
@@ -36,29 +29,26 @@
 ;; depósitos de r reais por mês e rendimento de p ao mês, ultrapasse m reais
 ;; (fique maior que m, não apenas igual).
 ;; Requer que r seja maior que 0.
+;; Usa um acumulador com o total do mês anterior, assim cada mês é calculado
+;; uma única vez (chamar a função total_acumulado para cada mês recalcularia
+;; todos os meses desde o início a cada passo).
+
 (define (acumular_m r p m)
-    ;; Natural -> Natural
-    ;; Produz o primeiro mês, a partir de t, em que o total acumulado é maior que m.
-    (define (meses t)
-        (cond
-            [(> (total_acumulado r p t) m) t]
-            [else (meses (+ t 1))]))
-    (meses 0))
+  ;; Natural Dinheiro -> Natural
+  ;; total é o acumulador: o total acumulado ao final do mês t.
+  ;; Produz o primeiro mês, a partir de t, em que o total acumulado é maior
+  ;; que m. O total do mês seguinte é obtido do total atual pela mesma regra
+  ;; do item a: (total + r) * (1 + p), arredondado para centavos.
+  (define (meses t total)
+    (cond
+      [(> total m) t]
+      [else (meses (add1 t) (/ (round (* (* (+ total r) (+ p 1)) 100)) 100))]))
+  (meses 0 0))
 
 ;; Exemplos
 
 ;; Como os valores são números de ponto flutuante, usamos check-= com uma
 ;; margem de erro.
-
-;; arredonda_centavos
-;; (/ (round (* 3.14159 100)) 100)
-(check-= (arredonda_centavos 3.14159) 3.14 0.0001)
-;; (/ (round (* 1.239 100)) 100)
-(check-= (arredonda_centavos 1.239) 1.24 0.0001)
-;; erro de ponto flutuante é removido
-(check-= (arredonda_centavos 110.00000000000001) 110 0.0001)
-;; valor que já está em centavos não muda
-(check-= (arredonda_centavos 364.1) 364.1 0.0001)
 
 ;; total_acumulado
 ;; nenhum mês, nada acumulado

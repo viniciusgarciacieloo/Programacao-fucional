@@ -51,8 +51,9 @@
 ;; arvore_atual. Ao encontrar o nó:
 ;; - se ele não tem filhos, ele é trocado por uma árvore vazia;
 ;; - se ele tem só um filho, esse filho ocupa o lugar dele;
-;; - se ele tem dois filhos, a menor chave da subárvore direita ocupa o lugar
-;;   dele e é removida da subárvore direita.
+;; - se ele tem dois filhos, a menor chave da subárvore direita (o sucessor)
+;;   ocupa o lugar dele e é removida da subárvore direita. O sucessor é
+;;   guardado em uma definição local para ser calculado uma única vez.
 
 (define (remover arvore_atual elem)
   (cond
@@ -73,23 +74,25 @@
        [(empty? (arvore-esquerda arvore_atual)) (arvore-direita arvore_atual)]
        [(empty? (arvore-direita arvore_atual)) (arvore-esquerda arvore_atual)]
        [else
-        (arvore (menor (arvore-direita arvore_atual))
+        (define sucessor (menor (arvore-direita arvore_atual)))
+        (arvore sucessor
                 (arvore-esquerda arvore_atual)
-                (remover (arvore-direita arvore_atual)
-                         (menor (arvore-direita arvore_atual))))])]))
+                (remover (arvore-direita arvore_atual) sucessor))])]))
 
 ;; c. Buscar um nó com um valor de chave;
 
 ;; Arvore Chave -> Arvore
-;;
+
 ;; Produz o nó de arvore_atual que tem a chave elem, junto com as suas
 ;; subárvores. Se elem não existe na árvore, produz uma árvore vazia.
 
 (define (buscar_no arvore_atual elem)
   (cond
     [(empty? arvore_atual) empty]
-    [(< elem (arvore-no arvore_atual)) (buscar_no (arvore-esquerda arvore_atual) elem)]
-    [(> elem (arvore-no arvore_atual)) (buscar_no (arvore-direita arvore_atual) elem)]
+    [(< elem (arvore-no arvore_atual))
+     (buscar_no (arvore-esquerda arvore_atual) elem)]
+    [(> elem (arvore-no arvore_atual))
+     (buscar_no (arvore-direita arvore_atual) elem)]
     [else arvore_atual]))
 
 ;; Exemplos
@@ -102,12 +105,7 @@
 (define (folha chave)
   (arvore chave empty empty))
 
-;; arvore-exemplo:
-;;         5
-;;        / \
-;;       3   8
-;;      / \ / \
-;;     1  4 6  9
+
 (define arvore-exemplo
   (arvore 5
           (arvore 3 (folha 1) (folha 4))
@@ -197,11 +195,7 @@
                       (arvore 9 (folha 6) empty)))
 
 ;; raiz com dois filhos, o 5 é trocado por (menor (arvore-direita 5)) = 6
-;;         6
-;;        / \
-;;       3   8
-;;      / \   \
-;;     1   4   9
+
 (check-equal? (remover arvore-exemplo 5)
               (arvore 6
                       (arvore 3 (folha 1) (folha 4))

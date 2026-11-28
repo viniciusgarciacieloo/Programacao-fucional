@@ -43,7 +43,7 @@
 ;;Produz a contagem de cada palavra de lst. Requer que lst esteja ordenada,
 ;;para que as palavras iguais fiquem vizinhas. Cada palavra é comparada só
 ;;com a primeira contagem do resultado do resto da lista: se for a mesma
-;;palavra, essa contagem é trocada por uma com 1 a mais senão, uma contagem
+;;palavra, essa contagem é trocada por uma com 1 a mais; senão, uma contagem
 ;;nova com 1 é colocada na frente.
 (define (contar lst)
   (cond
@@ -51,10 +51,8 @@
     [else
      (define resultado (contar (rest lst)))
      (cond
-       [(and (not (empty? resultado))
-             (equal? (first lst) (faz-contagem-palavra (first resultado))))
-        (cons (faz-contagem (first lst)
-                            (add1 (faz-contagem-contagem (first resultado))))
+       [(and (not (empty? resultado)) (equal? (first lst) (faz-contagem-palavra (first resultado))))
+        (cons (faz-contagem (first lst) (add1 (faz-contagem-contagem (first resultado))))
               (rest resultado))]
        [else (cons (faz-contagem (first lst) 1) resultado)])]))
 
@@ -84,16 +82,15 @@
   (cond
     [(empty? lst) ""]
     [else
-     (string-append (format "~a ~a\n"
-                            (faz-contagem-palavra (first lst))
-                            (faz-contagem-contagem (first lst)))
-                    (formata (rest lst)))]))
+     (string-append
+      (format "~a ~a\n" (faz-contagem-palavra (first lst)) (faz-contagem-contagem (first lst)))
+      (formata (rest lst)))]))
 
 ;;funcao que recebe a string contendo as palavras a serem contados e retorna
 ;;a string a ser escrita no arquivo de saida, onde essa string eh formada
 ;;por n linhas, onde cada linha contem uma palavra e sua contagem de aparicao na
 ;;string de entrada.
-;;;string inteiro -> string
+;; string inteiro -> string
 ;;Etapas: separa as palavras do texto, ordena as palavras em ordem alfabética
 ;;(assim as iguais ficam vizinhas), conta cada palavra, ordena as contagens
 ;;com vem-antes?, pega as n primeiras e monta o texto de saída.
@@ -110,14 +107,12 @@
 ;;merge
 ;;as duas listas ordenadas são intercaladas
 (check-equal? (merge < (list 1 4 9) (list 2 3 10)) (list 1 2 3 4 9 10))
-(check-equal? (merge string<? (list "a" "d") (list "b" "c"))
-              (list "a" "b" "c" "d"))
+(check-equal? (merge string<? (list "a" "d") (list "b" "c")) (list "a" "b" "c" "d"))
 ;;uma das listas vazia, produz a outra
 (check-equal? (merge string<? empty (list "x")) (list "x"))
 (check-equal? (merge string<? (list "x") empty) (list "x"))
 ;;elementos iguais não são perdidos
-(check-equal? (merge string<? (list "the") (list "the" "zoo"))
-              (list "the" "the" "zoo"))
+(check-equal? (merge string<? (list "the") (list "the" "zoo")) (list "the" "the" "zoo"))
 
 ;;ordena
 (check-equal? (ordena < empty) empty)
@@ -136,15 +131,11 @@
 (check-equal? (contar empty) empty)
 (check-equal? (contar (list "the")) (list (faz-contagem "the" 1)))
 ;;"cat" é diferente de "the", vira uma contagem nova
-(check-equal? (contar (list "cat" "the" "the"))
-              (list (faz-contagem "cat" 1) (faz-contagem "the" 2)))
+(check-equal? (contar (list "cat" "the" "the")) (list (faz-contagem "cat" 1) (faz-contagem "the" 2)))
 (check-equal? (contar (list "cat" "dog" "the" "the" "the"))
-              (list (faz-contagem "cat" 1)
-                    (faz-contagem "dog" 1)
-                    (faz-contagem "the" 3)))
+              (list (faz-contagem "cat" 1) (faz-contagem "dog" 1) (faz-contagem "the" 3)))
 ;;"A" e "a" são palavras diferentes
-(check-equal? (contar (list "A" "a" "a"))
-              (list (faz-contagem "A" 1) (faz-contagem "a" 2)))
+(check-equal? (contar (list "A" "a" "a")) (list (faz-contagem "A" 1) (faz-contagem "a" 2)))
 
 ;;vem-antes?
 ;;3 > 1, a contagem maior vem antes
@@ -165,16 +156,14 @@
 
 ;;formata
 (check-equal? (formata empty) "")
-(check-equal? (formata (list (faz-contagem "the" 3) (faz-contagem "cat" 1)))
-              "the 3\ncat 1\n")
+(check-equal? (formata (list (faz-contagem "the" 3) (faz-contagem "cat" 1))) "the 3\ncat 1\n")
 
 ;;conta-palavras
 ;;the 3, cat 1 e dog 1 empate entre cat e dog resolvido pela ordem alfabética
 (check-equal? (conta-palavras "the cat the dog the" 2) "the 3\ncat 1\n")
 (check-equal? (conta-palavras "the cat the dog the" 3) "the 3\ncat 1\ndog 1\n")
 ;;n maior que a quantidade de palavras, escreve todas
-(check-equal? (conta-palavras "the cat the dog the" 10)
-              "the 3\ncat 1\ndog 1\n")
+(check-equal? (conta-palavras "the cat the dog the" 10) "the 3\ncat 1\ndog 1\n")
 ;;maiúsculas e minúsculas são diferentes: a 2, b 2, A 1, B 1
 (check-equal? (conta-palavras "b a B A a b" 4) "a 2\nb 2\nA 1\nB 1\n")
 ;;quebras de linha e tabulações também separam as palavras
@@ -187,23 +176,19 @@
 (define number-of-words (make-parameter "5"))
 (define input-function (make-parameter "texto.txt"))
 
-(define args (command-line #:program "contador-palavras"
-                           #:once-each
-                           [("-i" "--input") if
-                             "nome do arquivo de entrada (default: texto.txt)"
-                             (input-function if)]
-                           [("-o" "--output") of
-                             "nome do arquivo de saida (default: output.txt)"
-                             (output-function of)]
-                           [("-n") n
-                             "numero de palavras (default: 5)"
-                             (number-of-words n)]
-                           #:args ()
-                           (list (input-function) (output-function) (number-of-words))))
+(define args
+  (command-line  
+   #:program "contador-palavras"
+   #:once-each
+   [("-i" "--input") if "nome do arquivo de entrada (default: texto.txt)" (input-function if)]
+   [("-o" "--output") of "nome do arquivo de saida (default: output.txt)" (output-function of)]
+   [("-n") n "numero de palavras (default: 5)" (number-of-words n)]
+   #:args ()
+   (list (input-function) (output-function) (number-of-words))))
 
 (define arg-lst args)
 
-(define input-file (first arg-lst))  
+(define input-file (first arg-lst))
 (define output-file (second arg-lst))
 (define number-words (third arg-lst))
 
@@ -220,5 +205,3 @@
 (define out-port (open-output-file output-file #:exists 'replace))
 (display output-text out-port)
 (close-output-port out-port)
-
-
