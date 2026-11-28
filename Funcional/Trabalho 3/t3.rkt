@@ -1,18 +1,16 @@
 #lang racket
-
 (require rackunit)
 
-;;Palavra é uma String sem espaços em branco. Letras maiúsculas e minúsculas
-;;são diferentes ("Casa" e "casa" são palavras diferentes).
+;;Palavra é uma String sem espaços em branco. Letras maiúsculas e minúsculas são diferentes.
 
-(struct faz-contagem (palavra contagem) #:transparent)
-;;FazContagem representa quantas vezes uma palavra aparece no texto.
+;;faz-contagem representa quantas vezes uma palavra aparece no texto.
 ;;  palavra  : Palavra - a palavra contada
 ;;  contagem : Natural - quantas vezes a palavra aparece (maior que 0)
+(struct faz-contagem (palavra contagem) #:transparent)
 
 ;;ListaDeFazContagem é um dos valores:
 ;;- empty
-;;- (cons FazContagem ListaDeFazContagem)
+;;- (cons faz-contagem ListaDeFazContagem)
 
 ;;(X X -> Boolean) (Listof X) (Listof X) -> (Listof X)
 ;;Junta as listas a e b, que já estão ordenadas pela regra f, em uma única
@@ -56,7 +54,7 @@
               (rest resultado))]
        [else (cons (faz-contagem (first lst) 1) resultado)])]))
 
-;;FazContagem FazContagem -> Boolean
+;;faz-contagem faz-contagem -> Boolean
 ;;Produz #t se a deve vir antes de b na saída: a contagem maior vem antes e,
 ;;em caso de empate, vem antes a palavra menor na ordem léxica
 ;;(A < ... < Z < ... < a < ... < z).
@@ -177,7 +175,7 @@
 (define input-function (make-parameter "texto.txt"))
 
 (define args
-  (command-line  
+  (command-line
    #:program "contador-palavras"
    #:once-each
    [("-i" "--input") if "nome do arquivo de entrada (default: texto.txt)" (input-function if)]

@@ -1,5 +1,4 @@
 #lang racket
-
 (require rackunit)
 
 ;; Dinheiro é um número maior ou igual a 0, em reais.

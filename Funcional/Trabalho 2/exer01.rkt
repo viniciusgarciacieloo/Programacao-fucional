@@ -1,14 +1,13 @@
 #lang racket
-
 (require rackunit)
+
 ;; Chave é um número.
 
-;; Arvore é um dos valores
+;; Arvore é um dos seguintes valores:
 ;; - empty, uma árvore sem nós;
 ;; - (arvore no esquerda direita), onde no é a Chave do nó, esquerda é uma Arvore
 ;;   com todas as chaves menores que no e direita é uma Arvore com todas as
 ;;   chaves maiores que no.
-
 (struct arvore (no esquerda direita) #:transparent)
 
 ;; a. inserir um no na árvore
@@ -68,9 +67,7 @@
              (remover (arvore-direita arvore_atual) elem))]
     [else
      (cond
-       [(and (empty? (arvore-esquerda arvore_atual))
-             (empty? (arvore-direita arvore_atual)))
-        empty]
+       [(and (empty? (arvore-esquerda arvore_atual)) (empty? (arvore-direita arvore_atual))) empty]
        [(empty? (arvore-esquerda arvore_atual)) (arvore-direita arvore_atual)]
        [(empty? (arvore-direita arvore_atual)) (arvore-esquerda arvore_atual)]
        [else
@@ -89,10 +86,8 @@
 (define (buscar_no arvore_atual elem)
   (cond
     [(empty? arvore_atual) empty]
-    [(< elem (arvore-no arvore_atual))
-     (buscar_no (arvore-esquerda arvore_atual) elem)]
-    [(> elem (arvore-no arvore_atual))
-     (buscar_no (arvore-direita arvore_atual) elem)]
+    [(< elem (arvore-no arvore_atual)) (buscar_no (arvore-esquerda arvore_atual) elem)]
+    [(> elem (arvore-no arvore_atual)) (buscar_no (arvore-direita arvore_atual) elem)]
     [else arvore_atual]))
 
 ;; Exemplos
@@ -105,11 +100,7 @@
 (define (folha chave)
   (arvore chave empty empty))
 
-
-(define arvore-exemplo
-  (arvore 5
-          (arvore 3 (folha 1) (folha 4))
-          (arvore 8 (folha 6) (folha 9))))
+(define arvore-exemplo (arvore 5 (arvore 3 (folha 1) (folha 4)) (arvore 8 (folha 6) (folha 9))))
 
 ;; inserir
 
@@ -117,26 +108,22 @@
 (check-equal? (inserir empty 5) (arvore 5 empty empty))
 
 ;; inserir 5, 3 e 8 nessa ordem, o 3 fica à esquerda e o 8 à direita
-(check-equal? (inserir (inserir (inserir empty 5) 3) 8)
-              (arvore 5 (folha 3) (folha 8)))
+(check-equal? (inserir (inserir (inserir empty 5) 3) 8) (arvore 5 (folha 3) (folha 8)))
 
 ;; 0 é menor que 5, 3 e 1, então vai para a esquerda do 1
-(check-equal? (inserir arvore-exemplo 0)
-              (arvore 5
-                      (arvore 3 (arvore 1 (folha 0) empty) (folha 4))
-                      (arvore 8 (folha 6) (folha 9))))
+(check-equal?
+ (inserir arvore-exemplo 0)
+ (arvore 5 (arvore 3 (arvore 1 (folha 0) empty) (folha 4)) (arvore 8 (folha 6) (folha 9))))
 
 ;; 10 é maior que 5, 8 e 9, então vai para a direita do 9
-(check-equal? (inserir arvore-exemplo 10)
-              (arvore 5
-                      (arvore 3 (folha 1) (folha 4))
-                      (arvore 8 (folha 6) (arvore 9 empty (folha 10)))))
+(check-equal?
+ (inserir arvore-exemplo 10)
+ (arvore 5 (arvore 3 (folha 1) (folha 4)) (arvore 8 (folha 6) (arvore 9 empty (folha 10)))))
 
 ;; 7 é maior que 5, menor que 8 e maior que 6, então vai para a direita do 6
-(check-equal? (inserir arvore-exemplo 7)
-              (arvore 5
-                      (arvore 3 (folha 1) (folha 4))
-                      (arvore 8 (arvore 6 empty (folha 7)) (folha 9))))
+(check-equal?
+ (inserir arvore-exemplo 7)
+ (arvore 5 (arvore 3 (folha 1) (folha 4)) (arvore 8 (arvore 6 empty (folha 7)) (folha 9))))
 
 ;; chave repetida na raiz, produz a própria árvore
 (check-eq? (inserir arvore-exemplo 5) arvore-exemplo)
@@ -163,49 +150,34 @@
 
 ;; nó sem filhos (folha), o 1 vira uma árvore vazia
 (check-equal? (remover arvore-exemplo 1)
-              (arvore 5
-                      (arvore 3 empty (folha 4))
-                      (arvore 8 (folha 6) (folha 9))))
+              (arvore 5 (arvore 3 empty (folha 4)) (arvore 8 (folha 6) (folha 9))))
 
 ;; nó só com filho à direita, sem o 1 o 3 só tem o 4, que sobe
 (check-equal? (remover (remover arvore-exemplo 1) 3)
-              (arvore 5
-                      (folha 4)
-                      (arvore 8 (folha 6) (folha 9))))
+              (arvore 5 (folha 4) (arvore 8 (folha 6) (folha 9))))
 
 ;; nó só com filho à esquerda, sem o 4 o 3 só tem o 1, que sobe
 (check-equal? (remover (remover arvore-exemplo 4) 3)
-              (arvore 5
-                      (folha 1)
-                      (arvore 8 (folha 6) (folha 9))))
+              (arvore 5 (folha 1) (arvore 8 (folha 6) (folha 9))))
 
 ;; árvore com um só nó, fica vazia
 (check-equal? (remover (folha 5) 5) empty)
 
 ;; nó com dois filhos, o 3 é trocado por (menor (arvore-direita 3)) = 4
 (check-equal? (remover arvore-exemplo 3)
-              (arvore 5
-                      (arvore 4 (folha 1) empty)
-                      (arvore 8 (folha 6) (folha 9))))
+              (arvore 5 (arvore 4 (folha 1) empty) (arvore 8 (folha 6) (folha 9))))
 
 ;; nó com dois filhos, o 8 é trocado por (menor (arvore-direita 8)) = 9
 (check-equal? (remover arvore-exemplo 8)
-              (arvore 5
-                      (arvore 3 (folha 1) (folha 4))
-                      (arvore 9 (folha 6) empty)))
+              (arvore 5 (arvore 3 (folha 1) (folha 4)) (arvore 9 (folha 6) empty)))
 
 ;; raiz com dois filhos, o 5 é trocado por (menor (arvore-direita 5)) = 6
 
 (check-equal? (remover arvore-exemplo 5)
-              (arvore 6
-                      (arvore 3 (folha 1) (folha 4))
-                      (arvore 8 empty (folha 9))))
+              (arvore 6 (arvore 3 (folha 1) (folha 4)) (arvore 8 empty (folha 9))))
 
 ;; remover produz uma árvore nova, arvore-exemplo não muda
-(check-equal? arvore-exemplo
-              (arvore 5
-                      (arvore 3 (folha 1) (folha 4))
-                      (arvore 8 (folha 6) (folha 9))))
+(check-equal? arvore-exemplo (arvore 5 (arvore 3 (folha 1) (folha 4)) (arvore 8 (folha 6) (folha 9))))
 
 ;; buscar_no
 
